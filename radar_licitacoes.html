@@ -5,12 +5,12 @@
 :root{--bg:#f2f7f6;--c:#fff;--t:#10231f;--m:#5b7571;--b:#dce8e5;--a:#0d9488;--z:#f7fbfa;--sh:0 1px 3px rgba(16,24,40,.08)}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1513;--c:#13201d;--t:#e6f2ef;--m:#93aaa5;--b:#23403a;--a:#2dd4bf;--z:#182824;--sh:none}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--t);padding:18px;max-width:1900px;margin:auto}
-.hero{background:linear-gradient(135deg,#053b36,#0d9488);color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--sh)}
-.hero small{letter-spacing:1.5px;font-size:11px;opacity:.8}.hero h1{margin:4px 0 4px;font-size:24px}.hero p{margin:0;opacity:.85;font-size:13px}
+.hero{background:#062f2e;background-image:radial-gradient(circle at 90% 20%,rgba(45,212,191,.22),transparent 45%);color:#fff;border-radius:14px;padding:28px 30px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero small{letter-spacing:3px;font-size:11px;font-weight:700;color:#5eead4}.hero h1{margin:10px 0 10px;font-size:34px;line-height:1.12}.hero h1 em{font-style:normal;color:#5eead4}.hero p{margin:0;color:#b6ded8;font-size:13px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px 16px;box-shadow:var(--sh)}.kpi b{display:block;font-size:22px;color:var(--a)}.kpi span{font-size:11.5px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
+.kpi{background:var(--c);border:1px solid var(--b);border-bottom:4px solid #14b8a6;border-radius:12px;padding:14px 16px;text-align:center;box-shadow:var(--sh)}.kpi:nth-child(2){border-bottom-color:#f59e0b}.kpi:nth-child(3){border-bottom-color:#0891b2}.kpi:nth-child(4){border-bottom-color:#16a34a}.kpi b{display:block;font-size:28px;color:var(--t)}.kpi span{font-size:11.5px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
 .card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
-.card h2{font-size:16px;margin:0 0 10px}
+.card h2{font-size:13px;margin:0 0 14px;letter-spacing:2px;text-transform:uppercase;border-left:5px solid #14b8a6;padding-left:10px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 label{display:block;font-size:11.5px;font-weight:600;color:var(--m);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:var(--z);color:var(--t);font:inherit}
@@ -28,10 +28,10 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 .p-f{background:#d5f5ef;color:#0b5c52}.p-e{background:#e3e8ff;color:#3730a3}.p-m{background:#fdecc8;color:#8a5a00}
 .val{font-weight:700;color:var(--a);white-space:nowrap}.bd{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--b);font-weight:600;white-space:nowrap}.bd.r{background:#ffe8cc;color:#b4470a}
 </style></head><body>
-<div class="hero"><small>RADAR DE LICITAÇÕES</small><h1>Mão de Obra Terceirizada</h1><p>Fonte: PNCP — reúne compras.gov.br e o Portal de Compras MG. Somente contratações com proposta aberta.</p></div>
+<div class="hero"><small>VDM · RADAR DE LICITAÇÕES</small><h1>Radar de licitações<br><em>mão de obra terceirizada</em></h1><p>Dados do PNCP (compras.gov.br e Portal de Compras MG) · somente contratações com proposta aberta</p></div>
 <div class="kpis"><div class="kpi"><b id="k1">0</b><span>Licitações encontradas</span></div><div class="kpi"><b id="k2">R$ 0</b><span>Valor total estimado</span></div><div class="kpi"><b id="k3">0</b><span>Encerram em até 3 dias</span></div><div class="kpi"><b id="k4">0</b><span>Salvas</span></div></div>
 
-<div class="card"><div class="g">
+<div class="card"><h2>Filtros da busca</h2><div class="g">
 <div><label>UF do órgão</label><select id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
 <div><label>Cidade contém</label><input id="cid" placeholder="ex.: Belo Horizonte"></div>
 <div><label>Prazo da proposta até (dias à frente)</label><input id="dias" type="number" value="60" min="1" max="365"></div>
@@ -73,7 +73,7 @@ motorista</textarea></div>
 <a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener">PNCP</a></div>
 <div id="st"></div></div>
 
-<div class="card"><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
+<div class="card"><h2>Resultados</h2><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
 <div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div>
 <div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div></div>
 <div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
