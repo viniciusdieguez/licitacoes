@@ -2,26 +2,34 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar de Licitações – Mão de Obra Terceirizada</title>
 <style>
-:root{--bg:#f5f6f8;--c:#fff;--t:#1d2433;--m:#667085;--b:#d9dde5;--a:#1a56db}
-@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b1f29;--t:#e8ebf2;--m:#99a1b3;--b:#323847;--a:#6ea0ff}}
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--t);padding:16px}
-h1{font-size:20px;margin:0 0 4px}.sub{color:var(--m);margin-bottom:12px}
-.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-label{display:block;font-size:12px;color:var(--m);margin-bottom:3px}
-input,select,textarea{width:100%;padding:7px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t);font:inherit}
-textarea{height:130px}.chk label{display:inline-flex;gap:4px;align-items:center;margin-right:10px;color:var(--t);font-size:13px}.chk input{width:auto}
-button{padding:8px 14px;border:0;border-radius:6px;background:var(--a);color:#fff;font:inherit;cursor:pointer;margin-right:6px}
-button.s{background:transparent;color:var(--a);border:1px solid var(--a)}button:disabled{opacity:.5}
-a{color:var(--a)}#st{margin:8px 0;color:var(--m)}
-.w{overflow:auto;max-height:calc(100vh - 90px);border:1px solid var(--b);border-radius:8px}
+:root{--bg:#f2f7f6;--c:#fff;--t:#10231f;--m:#5b7571;--b:#dce8e5;--a:#0d9488;--z:#f7fbfa;--sh:0 1px 3px rgba(16,24,40,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1513;--c:#13201d;--t:#e6f2ef;--m:#93aaa5;--b:#23403a;--a:#2dd4bf;--z:#182824;--sh:none}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--t);padding:18px;max-width:1900px;margin:auto}
+.hero{background:linear-gradient(135deg,#053b36,#0d9488);color:#fff;border-radius:14px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero small{letter-spacing:1.5px;font-size:11px;opacity:.8}.hero h1{margin:4px 0 4px;font-size:24px}.hero p{margin:0;opacity:.85;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px 16px;box-shadow:var(--sh)}.kpi b{display:block;font-size:22px;color:var(--a)}.kpi span{font-size:11.5px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:16px;margin:0 0 10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--m);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:var(--z);color:var(--t);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:-1px}textarea{height:130px}
+.chk label{display:inline-flex;gap:5px;align-items:center;margin:0 12px 0 0;color:var(--t);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}.chk input{width:auto}
+button{padding:9px 16px;border:0;border-radius:8px;background:var(--a);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-right:8px}
+button:hover{filter:brightness(1.1)}button.s{background:transparent;color:var(--a);border:1px solid var(--a)}button:disabled{opacity:.5;cursor:wait}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}#st{margin-top:10px;color:var(--m);font-size:13px}
+.w{overflow:auto;max-height:calc(100vh - 90px);border:1px solid var(--b);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:1500px;background:var(--c)}
-th,td{padding:6px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
-th{position:sticky;top:0;background:var(--c);white-space:nowrap;z-index:2}.sl{cursor:pointer;font-weight:600;margin-bottom:4px}th input{width:100%;min-width:90px;padding:4px;font-size:12px}td.o{min-width:320px;max-width:420px}
-.urg{color:#d92d20;font-weight:600}
+th,td{padding:9px 10px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
+th{position:sticky;top:0;background:var(--z);white-space:nowrap;z-index:2}.sl{cursor:pointer;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--m);margin-bottom:5px}
+th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){background:var(--z)}tbody tr:hover{background:rgba(13,148,136,.09)}td.o{min-width:340px;max-width:440px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--b);color:var(--t);white-space:nowrap}
+.p-f{background:#d5f5ef;color:#0b5c52}.p-e{background:#e3e8ff;color:#3730a3}.p-m{background:#fdecc8;color:#8a5a00}
+.val{font-weight:700;color:var(--a);white-space:nowrap}.bd{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--b);font-weight:600;white-space:nowrap}.bd.r{background:#ffe8cc;color:#b4470a}
 </style></head><body>
-<h1>Radar de Licitações – Mão de Obra Terceirizada</h1>
-<div class="sub">Fonte: PNCP (Portal Nacional de Contratações Públicas), que reúne compras.gov.br e o portal de compras de MG. Somente contratações com proposta ainda aberta.</div>
+<div class="hero"><small>RADAR DE LICITAÇÕES</small><h1>Mão de Obra Terceirizada</h1><p>Fonte: PNCP — reúne compras.gov.br e o Portal de Compras MG. Somente contratações com proposta aberta.</p></div>
+<div class="kpis"><div class="kpi"><b id="k1">0</b><span>Licitações encontradas</span></div><div class="kpi"><b id="k2">R$ 0</b><span>Valor total estimado</span></div><div class="kpi"><b id="k3">0</b><span>Encerram em até 3 dias</span></div><div class="kpi"><b id="k4">0</b><span>Salvas</span></div></div>
 
 <div class="card"><div class="g">
 <div><label>UF do órgão</label><select id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
@@ -71,7 +79,7 @@ motorista</textarea></div>
 <div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
 <div class="w" id="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
 
-<div class="card"><h2 style="font-size:16px;margin:0 0 8px">⭐ Licitações salvas (<span id="ns">0</span>)</h2>
+<div class="card"><h2>⭐ Licitações salvas (<span id="ns">0</span>)</h2>
 <div style="margin-bottom:8px"><button class="s" id="csvs">Exportar salvas (CSV)</button><span style="color:var(--m)">Ficam salvas neste navegador. Marque a caixa "Salvar" na tabela de resultados.</span></div>
 <div class="w"><table id="ts" style="min-width:1500px"><thead></thead><tbody></tbody></table></div></div>
 <script>
@@ -124,19 +132,24 @@ return v.sort((x,y)=>{let A=x[sortK],B=y[sortK];if(typeof A=="string"){A=A.toLow
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function rowHtml(r,first){const exp=r.prazo&&new Date(r.prazo)<Date.now(),urg=r.prazo&&!exp&&new Date(r.prazo)-Date.now()<3*864e5;
 return"<tr>"+first+COLS.map(([k])=>{const x=r[k];
-if(k=="prazo")return`<td class="${urg||exp?"urg":""}">${dt(x)}${exp?" (encerrada)":""}</td>`;
+if(k=="prazo")return`<td><span class="${urg||exp?"bd r":"bd"}">${dt(x)}${exp?" (encerrada)":""}</span></td>`;
+if(k=="esfera")return`<td><span class="pill p-${String(r.esf||"x").toLowerCase()}">${esc(x)}</span></td>`;
+if(k=="portal")return`<td><span class="pill">${esc(x)}</span></td>`;
+if(k=="valor")return`<td><span class="val">${esc(brl(x))}</span></td>`;
 if(k=="pncp"||k=="origem")return x?`<td><a href="${esc(x)}" target="_blank" rel="noopener">abrir</a></td>`:"<td>—</td>";
 const t=k=="valor"?brl(x):k=="abertura"?dt(x):(x||"—");
 return`<td class="${k=="objeto"?"o":""}">${esc(t)}</td>`}).join("")+"</tr>"}
 let saved={};try{saved=JSON.parse(localStorage.getItem("licSalvas")||"{}")}catch(e){}
 const persist=()=>{try{localStorage.setItem("licSalvas",JSON.stringify(saved))}catch(e){}};
-function renderSaved(){const v=Object.values(saved).sort((a,b)=>new Date(a.prazo||0)-new Date(b.prazo||0));$("ns").textContent=v.length;
+function renderSaved(){const v=Object.values(saved).sort((a,b)=>new Date(a.prazo||0)-new Date(b.prazo||0));$("ns").textContent=v.length;$("k4").textContent=v.length;
 $("ts").tHead.innerHTML="<tr><th>Remover</th>"+COLS.map(c=>`<th>${c[1]}</th>`).join("")+"</tr>";
 $("ts").tBodies[0].innerHTML=v.map(r=>rowHtml(r,`<td><button class="s rm" data-id="${r.id}">✕</button></td>`)).join("")}
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.classList.contains("fv"))return;const id=t.dataset.id;
 if(t.checked){const r=rows.find(x=>x.id==id);if(r)saved[id]=r}else delete saved[id];persist();renderSaved()});
 document.addEventListener("click",ev=>{const t=ev.target;if(!t.classList.contains("rm"))return;delete saved[t.dataset.id];persist();renderSaved();render()});
-function render(){const v=view();$("csv").disabled=!v.length;
+function kpi(v){$("k1").textContent=v.length;$("k2").textContent=v.reduce((a,r)=>a+(r.valor||0),0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",notation:"compact"});
+$("k3").textContent=v.filter(r=>r.prazo&&new Date(r.prazo)>Date.now()&&new Date(r.prazo)-Date.now()<3*864e5).length}
+function render(){const v=view();$("csv").disabled=!v.length;kpi(v);
 const ss=[...new Set(rows.map(r=>r.situacao))];if($("sit").options.length!=ss.length+1){const cur=$("sit").value;$("sit").innerHTML='<option value="">Todas</option>'+ss.map(x=>`<option>${x}</option>`).join("");$("sit").value=cur}
 if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr><th>Salvar</th>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
 document.querySelectorAll(".sl").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()});
