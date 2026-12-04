@@ -14,10 +14,10 @@ textarea{height:130px}.chk label{display:inline-flex;gap:4px;align-items:center;
 button{padding:8px 14px;border:0;border-radius:6px;background:var(--a);color:#fff;font:inherit;cursor:pointer;margin-right:6px}
 button.s{background:transparent;color:var(--a);border:1px solid var(--a)}button:disabled{opacity:.5}
 a{color:var(--a)}#st{margin:8px 0;color:var(--m)}
-.w{overflow-x:auto;max-height:70vh;border:1px solid var(--b);border-radius:8px}
+.w{overflow:auto;max-height:calc(100vh - 90px);border:1px solid var(--b);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:1500px;background:var(--c)}
 th,td{padding:6px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
-th{position:sticky;top:0;background:var(--c);cursor:pointer;white-space:nowrap}td.o{min-width:320px;max-width:420px}
+th{position:sticky;top:0;background:var(--c);white-space:nowrap;z-index:2}.sl{cursor:pointer;font-weight:600;margin-bottom:4px}th input{width:100%;min-width:90px;padding:4px;font-size:12px}td.o{min-width:320px;max-width:420px}
 .urg{color:#d92d20;font-weight:600}
 </style></head><body>
 <h1>Radar de Licitações – Mão de Obra Terceirizada</h1>
@@ -63,8 +63,10 @@ motorista</textarea></div>
 <div id="st"></div></div>
 
 <div class="card"><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
-<div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div></div>
-<div class="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
+<div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div>
+<div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div></div>
+<div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
+<div class="w" id="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
 
 <script>
 const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1/contratacoes/proposta";
@@ -73,7 +75,11 @@ const brl=v=>v==null?"—":v.toLocaleString("pt-BR",{style:"currency",currency:"
 const dt=s=>s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—";
 const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
 const ESF={F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"};
-let rows=[],sortK="prazo",asc=true;
+let rows=[],sortK="prazo",asc=true,colF={};
+const cell=(r,k)=>k=="valor"?brl(r[k]):(k=="abertura"||k=="prazo")?dt(r[k]):(r[k]??"");
+function colOk(r){return Object.keys(colF).every(k=>{const f=(colF[k]||"").trim();if(!f)return true;
+if(k=="valor"){const m=f.match(/^([<>])\s*([\d.,]+)/);if(m){const n=parseFloat(m[2].replace(/\./g,"").replace(",","."));return m[1]==">"?(r.valor||0)>n:(r.valor||0)<n}}
+return norm(cell(r,k)).includes(norm(f))})}
 function vig(txt){const m=norm(txt).match(/(\d+)\s*\(?[a-z ]*\)?\s*(meses|mes|anos|ano|dias)/);const v=norm(txt).match(/vigencia[^.;]{0,80}/);return m?m[0].trim():(v?v[0].trim():"Ver edital")}
 function portal(x){const s=norm((x.linkSistemaOrigem||"")+" "+(x.usuarioNome||""));
 if(/compras\.gov|comprasnet|comprasgov|cnetmobile/.test(s))return"Compras.gov.br";
@@ -85,37 +91,49 @@ function map(x){const o=x.orgaoEntidade||{},u=x.unidadeOrgao||{},id=`${o.cnpj}/$
 const txt=(x.objetoCompra||"")+" "+(x.informacaoComplementar||"");
 return{id:x.numeroControlePNCP,cidade:u.municipioNome||"",uf:u.ufSigla||"",esfera:ESF[o.esferaId]||o.esferaId||"",esf:o.esferaId,orgao:o.razaoSocial||"",unidade:u.nomeUnidade||"",modalidade:x.modalidadeNome||"",portal:portal(x),objeto:x.objetoCompra||"",valor:x.valorTotalEstimado,vigencia:vig(txt),abertura:x.dataAberturaProposta,prazo:x.dataEncerramentoProposta,situacao:x.situacaoCompraNome||"",disputa:x.modoDisputaNome||"",srp:x.srp?"Sim":"Não",amparo:(x.amparoLegal||{}).nome||"",condicoes:x.informacaoComplementar||"",pncp:`https://pncp.gov.br/app/editais/${id}`,origem:x.linkSistemaOrigem||""}}
 async function get(url){const r=await fetch(url);if(r.status==204)return null;if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 $("go").onclick=async()=>{
 const btn=$("go");btn.disabled=true;rows=[];render();
 const fim=new Date(Date.now()+(+$("dias").value||60)*864e5).toISOString().slice(0,10).replace(/-/g,"");
 const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[...document.querySelectorAll(".esf:checked")].map(e=>e.value);
-const terms=$("termos").value.split("\n").map(norm).filter(Boolean),mp=+$("mp").value||10,seen=new Set();let total=0;
-try{for(const m of mods){for(let p=1;p<=mp;p++){
-$("st").textContent=`Modalidade ${m}, página ${p}… ${rows.length} resultados compatíveis de ${total} contratações lidas`;
-let u=`${API}?dataFinal=${fim}&codigoModalidadeContratacao=${m}&pagina=${p}&tamanhoPagina=50`;if($("uf").value)u+="&uf="+$("uf").value;
-const d=await get(u);if(!d||!d.data||!d.data.length)break;total+=d.data.length;
+const terms=$("termos").value.split("\n").map(norm).filter(Boolean),mp=+$("mp").value||10,seen=new Set();
+let total=0,falhas=0,feitas=0,lastErr="";const ufs=$("uf").value?[$("uf").value]:UFS,tasks=[];
+ufs.forEach(u=>mods.forEach(m=>tasks.push([u,m])));const nt=tasks.length;
+const getR=async u=>{for(let i=0;i<3;i++){try{return await get(u)}catch(e){if(i==2)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}}};
+async function work(){while(tasks.length){const[uf,m]=tasks.shift();
+try{for(let p=1;p<=mp;p++){const d=await getR(`${API}?dataFinal=${fim}&codigoModalidadeContratacao=${m}&uf=${uf}&pagina=${p}&tamanhoPagina=50`);
+if(!d||!d.data||!d.data.length)break;total+=d.data.length;
 for(const x of d.data){if(seen.has(x.numeroControlePNCP))continue;seen.add(x.numeroControlePNCP);const r=map(x);
 if(esf.length&&!esf.includes(r.esf))continue;
 const n=norm(r.objeto+" "+r.condicoes);if(terms.length&&!terms.some(t=>n.includes(t)))continue;rows.push(r)}
-render();if(p>=(d.totalPaginas||1))break}}
-$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`}
-catch(e){$("st").innerHTML=`Erro: ${e.message}. Se for bloqueio de CORS/rede, abra este arquivo hospedado no seu GitHub Pages ou tente novamente. Resultados parciais: ${rows.length}.`}
+if(p>=(d.totalPaginas||1))break}}catch(e){falhas++;lastErr=e.message}
+feitas++;$("st").textContent=`Buscando… ${feitas}/${nt} consultas (UF/modalidade) · ${rows.length} compatíveis de ${total} contratações lidas`;render()}}
+await Promise.all([work(),work(),work(),work()]);
+$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`+(falhas?` Atenção: ${falhas} de ${nt} consultas falharam (${lastErr}); tente pesquisar de novo ou use uma UF específica.`:"");
 btn.disabled=false};
+$("uf").innerHTML='<option value="">Todos os estados</option>'+UFS.map(u=>`<option>${u}</option>`).join("");$("uf").value="MG";
 function view(){const q=norm($("q").value),s=$("sit").value,c=norm($("cid").value),o=norm($("org").value),a=+$("vmin").value||0,b=+$("vmax").value||Infinity;
-let v=rows.filter(r=>(!q||norm(Object.values(r).join(" ")).includes(q))&&(!s||r.situacao==s)&&(!$("por").value||r.portal==$("por").value||($("por").value=="Outros"&&r.portal=="Não informado"))&&(!c||norm(r.cidade).includes(c))&&(!o||norm(r.orgao).includes(o))&&((r.valor||0)>=a)&&((r.valor||0)<=b));
+let v=rows.filter(r=>colOk(r)&&(!q||norm(Object.values(r).join(" ")).includes(q))&&(!s||r.situacao==s)&&(!$("por").value||r.portal==$("por").value||($("por").value=="Outros"&&r.portal=="Não informado"))&&(!c||norm(r.cidade).includes(c))&&(!o||norm(r.orgao).includes(o))&&((r.valor||0)>=a)&&((r.valor||0)<=b));
 return v.sort((x,y)=>{let A=x[sortK],B=y[sortK];if(typeof A=="string"){A=A.toLowerCase();B=(B||"").toLowerCase()}else{A=A??-1;B=B??-1}return(A>B?1:A<B?-1:0)*(asc?1:-1)})}
 function render(){const v=view();$("csv").disabled=!v.length;
 const ss=[...new Set(rows.map(r=>r.situacao))];if($("sit").options.length!=ss.length+1){const cur=$("sit").value;$("sit").innerHTML='<option value="">Todas</option>'+ss.map(x=>`<option>${x}</option>`).join("");$("sit").value=cur}
-$("t").tHead.innerHTML="<tr>"+COLS.map(([k,l])=>`<th data-k="${k}">${l}${sortK==k?(asc?" ▲":" ▼"):""}</th>`).join("")+"</tr>";
+if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
+document.querySelectorAll(".sl").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()});
+document.querySelectorAll(".cf").forEach(i=>i.oninput=()=>{colF[i.dataset.k]=i.value;render()})}
+document.querySelectorAll(".ind").forEach(i=>i.textContent=i.dataset.k==sortK?(asc?" ▲":" ▼"):" ⇅");
 const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 $("t").tBodies[0].innerHTML=v.map(r=>{const urg=r.prazo&&new Date(r.prazo)-Date.now()<3*864e5;return"<tr>"+COLS.map(([k])=>{let x=r[k];
 if(k=="valor")x=brl(x);else if(k=="abertura")x=dt(x);else if(k=="prazo")return`<td class="${urg?"urg":""}">${dt(x)}</td>`;
 else if(k=="pncp"||k=="origem")return x?`<td><a href="${e(x)}" target="_blank" rel="noopener">abrir</a></td>`:"<td>—</td>";
-return`<td class="${k=="objeto"?"o":""}">${e(x||"—")}</td>`}).join("")+"</tr>"}).join("");
-document.querySelectorAll("th").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()})}
+return`<td class="${k=="objeto"?"o":""}">${e(x||"—")}</td>`}).join("")+"</tr>"}).join("");}
+$("lf").onclick=()=>{colF={};document.querySelectorAll(".cf").forEach(i=>i.value="");render()};
 ["q","sit","por","cid","org","vmin","vmax"].forEach(i=>$(i).oninput=render);
 $("csv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""').replace(/\s+/g," ")+'"';
 const L=[COLS.map(c=>q(c[1])).join(";")].concat(view().map(r=>COLS.map(([k])=>q(k=="valor"?r[k]:k=="abertura"||k=="prazo"?dt(r[k]):r[k])).join(";")));
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="licitacoes.csv";a.click()};
-render();
+function sync(){$("topin").style.width=$("t").scrollWidth+"px"}
+let lock=false;$("top").onscroll=()=>{if(lock){lock=false;return}lock=true;$("w").scrollLeft=$("top").scrollLeft};
+$("w").onscroll=()=>{if(lock){lock=false;return}lock=true;$("top").scrollLeft=$("w").scrollLeft};
+window.addEventListener("resize",sync);new MutationObserver(sync).observe($("t"),{childList:true,subtree:true});
+render();sync();
 </script></body></html>
