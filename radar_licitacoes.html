@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Licitações – Mão de Obra Terceirizada</title>
+<style>
+:root{--bg:#f5f6f8;--c:#fff;--t:#1d2433;--m:#667085;--b:#d9dde5;--a:#1a56db}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b1f29;--t:#e8ebf2;--m:#99a1b3;--b:#323847;--a:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--t);padding:16px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--m);margin-bottom:12px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--m);margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t);font:inherit}
+textarea{height:130px}.chk label{display:inline-flex;gap:4px;align-items:center;margin-right:10px;color:var(--t);font-size:13px}.chk input{width:auto}
+button{padding:8px 14px;border:0;border-radius:6px;background:var(--a);color:#fff;font:inherit;cursor:pointer;margin-right:6px}
+button.s{background:transparent;color:var(--a);border:1px solid var(--a)}button:disabled{opacity:.5}
+a{color:var(--a)}#st{margin:8px 0;color:var(--m)}
+.w{overflow-x:auto;max-height:70vh;border:1px solid var(--b);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1500px;background:var(--c)}
+th,td{padding:6px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
+th{position:sticky;top:0;background:var(--c);cursor:pointer;white-space:nowrap}td.o{min-width:320px;max-width:420px}
+.urg{color:#d92d20;font-weight:600}
+</style></head><body>
+<h1>Radar de Licitações – Mão de Obra Terceirizada</h1>
+<div class="sub">Fonte: PNCP (Portal Nacional de Contratações Públicas), que reúne compras.gov.br e o portal de compras de MG. Somente contratações com proposta ainda aberta.</div>
+
+<div class="card"><div class="g">
+<div><label>UF do órgão</label><select id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
+<div><label>Cidade contém</label><input id="cid" placeholder="ex.: Belo Horizonte"></div>
+<div><label>Prazo da proposta até (dias à frente)</label><input id="dias" type="number" value="60" min="1" max="365"></div>
+<div><label>Valor mínimo (R$)</label><input id="vmin" type="number" placeholder="0"></div>
+<div><label>Valor máximo (R$)</label><input id="vmax" type="number"></div>
+<div><label>Portal de origem</label><select id="por"><option value="">Todos</option><option>Compras.gov.br</option><option>Portal de Compras MG</option><option>BLL</option><option>BNC</option><option>Licitanet</option><option>Portal de Compras Públicas</option><option>Licitações-e (BB)</option><option>Outros</option></select></div>
+<div><label>Órgão contém</label><input id="org"></div>
+<div><label>Máx. páginas por modalidade (50 itens/pág.)</label><input id="mp" type="number" value="10" min="1" max="100"></div>
+</div>
+<div class="chk" style="margin-top:10px"><label style="margin-right:8px">Esfera:</label>
+<label><input type="checkbox" class="esf" value="F" checked>Federal</label><label><input type="checkbox" class="esf" value="E" checked>Estadual</label><label><input type="checkbox" class="esf" value="M">Municipal</label></div>
+<div class="chk" style="margin-top:8px"><label style="margin-right:8px">Modalidade:</label>
+<label><input type="checkbox" class="mod" value="6" checked>Pregão eletrônico</label><label><input type="checkbox" class="mod" value="4" checked>Concorrência eletrônica</label><label><input type="checkbox" class="mod" value="5">Concorrência presencial</label><label><input type="checkbox" class="mod" value="7">Pregão presencial</label><label><input type="checkbox" class="mod" value="8" checked>Dispensa</label><label><input type="checkbox" class="mod" value="12">Credenciamento</label></div>
+<div style="margin-top:10px"><label>Termos de busca (um por linha; basta aparecer um deles no objeto)</label>
+<textarea id="termos">terceirização
+terceirizacao
+dedicação exclusiva de mão de obra
+dedicacao exclusiva
+cessão de mão de obra
+postos de trabalho
+apoio técnico-administrativo
+apoio administrativo
+disponibilização de profissionais
+serviços continuados com mão de obra
+alocação de profissionais
+mão de obra especializada
+mão de obra
+vigilância
+limpeza e conservação
+recepção
+copeiragem
+motorista</textarea></div>
+<div style="margin-top:10px"><button id="go">Pesquisar</button><button class="s" id="csv" disabled>Exportar planilha (CSV/Excel)</button>
+<a href="https://www.gov.br/compras/pt-br" target="_blank" rel="noopener">compras.gov.br</a> ·
+<a href="https://www.compras.mg.gov.br/" target="_blank" rel="noopener">Portal de Compras MG</a> ·
+<a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener">PNCP</a></div>
+<div id="st"></div></div>
+
+<div class="card"><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
+<div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div></div>
+<div class="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
+
+<script>
+const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1/contratacoes/proposta";
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const brl=v=>v==null?"—":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dt=s=>s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—";
+const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
+const ESF={F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"};
+let rows=[],sortK="prazo",asc=true;
+function vig(txt){const m=norm(txt).match(/(\d+)\s*\(?[a-z ]*\)?\s*(meses|mes|anos|ano|dias)/);const v=norm(txt).match(/vigencia[^.;]{0,80}/);return m?m[0].trim():(v?v[0].trim():"Ver edital")}
+function portal(x){const s=norm((x.linkSistemaOrigem||"")+" "+(x.usuarioNome||""));
+if(/compras\.gov|comprasnet|comprasgov|cnetmobile/.test(s))return"Compras.gov.br";
+if(/compras\.mg|\.mg\.gov/.test(s))return"Portal de Compras MG";
+if(/bll/.test(s))return"BLL";if(/bnc/.test(s))return"BNC";if(/licitanet/.test(s))return"Licitanet";
+if(/compraspublicas/.test(s))return"Portal de Compras Públicas";if(/licitacoes-e|bb\.com/.test(s))return"Licitações-e (BB)";
+return s.trim()?"Outros":"Não informado"}
+function map(x){const o=x.orgaoEntidade||{},u=x.unidadeOrgao||{},id=`${o.cnpj}/${x.anoCompra}/${x.sequencialCompra}`;
+const txt=(x.objetoCompra||"")+" "+(x.informacaoComplementar||"");
+return{id:x.numeroControlePNCP,cidade:u.municipioNome||"",uf:u.ufSigla||"",esfera:ESF[o.esferaId]||o.esferaId||"",esf:o.esferaId,orgao:o.razaoSocial||"",unidade:u.nomeUnidade||"",modalidade:x.modalidadeNome||"",portal:portal(x),objeto:x.objetoCompra||"",valor:x.valorTotalEstimado,vigencia:vig(txt),abertura:x.dataAberturaProposta,prazo:x.dataEncerramentoProposta,situacao:x.situacaoCompraNome||"",disputa:x.modoDisputaNome||"",srp:x.srp?"Sim":"Não",amparo:(x.amparoLegal||{}).nome||"",condicoes:x.informacaoComplementar||"",pncp:`https://pncp.gov.br/app/editais/${id}`,origem:x.linkSistemaOrigem||""}}
+async function get(url){const r=await fetch(url);if(r.status==204)return null;if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+$("go").onclick=async()=>{
+const btn=$("go");btn.disabled=true;rows=[];render();
+const fim=new Date(Date.now()+(+$("dias").value||60)*864e5).toISOString().slice(0,10).replace(/-/g,"");
+const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[...document.querySelectorAll(".esf:checked")].map(e=>e.value);
+const terms=$("termos").value.split("\n").map(norm).filter(Boolean),mp=+$("mp").value||10,seen=new Set();let total=0;
+try{for(const m of mods){for(let p=1;p<=mp;p++){
+$("st").textContent=`Modalidade ${m}, página ${p}… ${rows.length} resultados compatíveis de ${total} contratações lidas`;
+let u=`${API}?dataFinal=${fim}&codigoModalidadeContratacao=${m}&pagina=${p}&tamanhoPagina=50`;if($("uf").value)u+="&uf="+$("uf").value;
+const d=await get(u);if(!d||!d.data||!d.data.length)break;total+=d.data.length;
+for(const x of d.data){if(seen.has(x.numeroControlePNCP))continue;seen.add(x.numeroControlePNCP);const r=map(x);
+if(esf.length&&!esf.includes(r.esf))continue;
+const n=norm(r.objeto+" "+r.condicoes);if(terms.length&&!terms.some(t=>n.includes(t)))continue;rows.push(r)}
+render();if(p>=(d.totalPaginas||1))break}}
+$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`}
+catch(e){$("st").innerHTML=`Erro: ${e.message}. Se for bloqueio de CORS/rede, abra este arquivo hospedado no seu GitHub Pages ou tente novamente. Resultados parciais: ${rows.length}.`}
+btn.disabled=false};
+function view(){const q=norm($("q").value),s=$("sit").value,c=norm($("cid").value),o=norm($("org").value),a=+$("vmin").value||0,b=+$("vmax").value||Infinity;
+let v=rows.filter(r=>(!q||norm(Object.values(r).join(" ")).includes(q))&&(!s||r.situacao==s)&&(!$("por").value||r.portal==$("por").value||($("por").value=="Outros"&&r.portal=="Não informado"))&&(!c||norm(r.cidade).includes(c))&&(!o||norm(r.orgao).includes(o))&&((r.valor||0)>=a)&&((r.valor||0)<=b));
+return v.sort((x,y)=>{let A=x[sortK],B=y[sortK];if(typeof A=="string"){A=A.toLowerCase();B=(B||"").toLowerCase()}else{A=A??-1;B=B??-1}return(A>B?1:A<B?-1:0)*(asc?1:-1)})}
+function render(){const v=view();$("csv").disabled=!v.length;
+const ss=[...new Set(rows.map(r=>r.situacao))];if($("sit").options.length!=ss.length+1){const cur=$("sit").value;$("sit").innerHTML='<option value="">Todas</option>'+ss.map(x=>`<option>${x}</option>`).join("");$("sit").value=cur}
+$("t").tHead.innerHTML="<tr>"+COLS.map(([k,l])=>`<th data-k="${k}">${l}${sortK==k?(asc?" ▲":" ▼"):""}</th>`).join("")+"</tr>";
+const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+$("t").tBodies[0].innerHTML=v.map(r=>{const urg=r.prazo&&new Date(r.prazo)-Date.now()<3*864e5;return"<tr>"+COLS.map(([k])=>{let x=r[k];
+if(k=="valor")x=brl(x);else if(k=="abertura")x=dt(x);else if(k=="prazo")return`<td class="${urg?"urg":""}">${dt(x)}</td>`;
+else if(k=="pncp"||k=="origem")return x?`<td><a href="${e(x)}" target="_blank" rel="noopener">abrir</a></td>`:"<td>—</td>";
+return`<td class="${k=="objeto"?"o":""}">${e(x||"—")}</td>`}).join("")+"</tr>"}).join("");
+document.querySelectorAll("th").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()})}
+["q","sit","por","cid","org","vmin","vmax"].forEach(i=>$(i).oninput=render);
+$("csv").onclick=()=>{const q=s=>'"'+String(s??"").replace(/"/g,'""').replace(/\s+/g," ")+'"';
+const L=[COLS.map(c=>q(c[1])).join(";")].concat(view().map(r=>COLS.map(([k])=>q(k=="valor"?r[k]:k=="abertura"||k=="prazo"?dt(r[k]):r[k])).join(";")));
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="licitacoes.csv";a.click()};
+render();
+</script></body></html>
