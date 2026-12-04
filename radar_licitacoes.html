@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar de Licitações – Mão de Obra Terceirizada</title>
 <style>
-:root{--bg:#f2f7f6;--c:#fff;--t:#10231f;--m:#5b7571;--b:#dce8e5;--a:#0d9488;--z:#f7fbfa;--sh:0 1px 3px rgba(16,24,40,.08)}
+:root{--bg:#cfe3ea;--c:#fff;--t:#10231f;--m:#557078;--b:#bcd3db;--a:#0d9488;--z:#f3f8fa;--sh:0 1px 3px rgba(16,24,40,.08)}
 @media(prefers-color-scheme:dark){:root{--bg:#0c1513;--c:#13201d;--t:#e6f2ef;--m:#93aaa5;--b:#23403a;--a:#2dd4bf;--z:#182824;--sh:none}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--t);padding:18px;max-width:1900px;margin:auto}
 .hero{background:#062f2e;background-image:radial-gradient(circle at 90% 20%,rgba(45,212,191,.22),transparent 45%);color:#fff;border-radius:14px;padding:28px 30px;margin-bottom:14px;box-shadow:var(--sh)}
@@ -11,7 +11,7 @@
 .kpi{background:var(--c);border:1px solid var(--b);border-bottom:4px solid #14b8a6;border-radius:12px;padding:14px 16px;text-align:center;box-shadow:var(--sh)}.kpi:nth-child(2){border-bottom-color:#f59e0b}.kpi:nth-child(3){border-bottom-color:#0891b2}.kpi:nth-child(4){border-bottom-color:#16a34a}.kpi b{display:block;font-size:28px;color:var(--t)}.kpi span{font-size:11.5px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
 .card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
 .card h2{font-size:13px;margin:0 0 14px;letter-spacing:2px;text-transform:uppercase;border-left:5px solid #14b8a6;padding-left:10px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}.g label{min-height:2.4em;display:flex;align-items:flex-end}.g input,.g select{height:38px}
 label{display:block;font-size:11.5px;font-weight:600;color:var(--m);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:var(--z);color:var(--t);font:inherit}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:-1px}textarea{height:130px}
@@ -34,12 +34,12 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 <div class="card"><h2>Filtros da busca</h2><div class="g">
 <div><label>UF do órgão</label><select id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
 <div><label>Cidade contém</label><input id="cid" placeholder="ex.: Belo Horizonte"></div>
-<div><label>Prazo da proposta até (dias à frente)</label><input id="dias" type="number" value="60" min="1" max="365"></div>
+<div><label>Prazo da proposta (dias)</label><input id="dias" type="number" value="60" min="1" max="365"></div>
 <div><label>Valor mínimo (R$)</label><input id="vmin" type="number" value="130000"></div>
 <div><label>Valor máximo (R$)</label><input id="vmax" type="number"></div>
 <div><label>Portal de origem</label><select id="por"><option value="">Todos</option><option>Compras.gov.br</option><option>Portal de Compras MG</option><option>BLL</option><option>BNC</option><option>Licitanet</option><option>Portal de Compras Públicas</option><option>Licitações-e (BB)</option><option>Outros</option></select></div>
 <div><label>Órgão contém</label><input id="org"></div>
-<div><label>Máx. páginas por modalidade (50 itens/pág.)</label><input id="mp" type="number" value="10" min="1" max="100"></div>
+<div><label>Máx. páginas por modalidade</label><input id="mp" type="number" value="10" min="1" max="100"></div>
 </div>
 <div class="chk" style="margin-top:10px"><label style="margin-right:8px">Esfera:</label>
 <label><input type="checkbox" class="esf" value="F" checked>Federal</label><label><input type="checkbox" class="esf" value="E" checked>Estadual</label><label><input type="checkbox" class="esf" value="M">Municipal</label></div>
