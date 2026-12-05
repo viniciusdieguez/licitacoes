@@ -46,7 +46,7 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 <div class="chk" style="margin-top:8px"><label style="margin-right:8px">Modalidade:</label>
 <label><input type="checkbox" class="mod" value="6" checked>Pregão eletrônico</label><label><input type="checkbox" class="mod" value="4" checked>Concorrência eletrônica</label><label><input type="checkbox" class="mod" value="5">Concorrência presencial</label><label><input type="checkbox" class="mod" value="7">Pregão presencial</label><label><input type="checkbox" class="mod" value="8" checked>Dispensa</label><label><input type="checkbox" class="mod" value="12">Credenciamento</label></div>
 <div style="margin-top:10px"><label>Termos de busca (um por linha; basta aparecer um deles no objeto)</label>
-<textarea id="termos">treinamento
+<textarea id="termos" autocomplete="off" spellcheck="false">treinamento
 consultoria
 auditoria
 terceirização
@@ -67,7 +67,7 @@ limpeza e conservação
 recepção
 copeiragem
 motorista</textarea></div>
-<div style="margin-top:10px"><button id="go">Pesquisar</button><button class="s" id="csv" disabled>Exportar planilha (CSV/Excel)</button>
+<div style="margin-top:10px"><button id="go">Pesquisar</button><button class="s" id="csv" disabled>Exportar planilha (CSV/Excel)</button><button class="s" id="rt">Restaurar termos padrão</button>
 <a href="https://www.gov.br/compras/pt-br" target="_blank" rel="noopener">compras.gov.br</a> ·
 <a href="https://www.compras.mg.gov.br/" target="_blank" rel="noopener">Portal de Compras MG</a> ·
 <a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener">PNCP</a></div>
@@ -75,7 +75,8 @@ motorista</textarea></div>
 
 <div class="card"><h2>Resultados</h2><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
 <div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div>
-<div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div></div>
+<div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div>
+<div><label>&nbsp;</label><button class="s" id="anall">Analisar editais filtrados (até 20)</button></div></div>
 <div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
 <div class="w" id="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
 
@@ -87,7 +88,7 @@ const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const brl=v=>v==null?"—":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const dt=s=>s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—";
-const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
+const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["habil","Habilitação econ.-financeira (análise do edital)"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
 const ESF={F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"};
 let rows=[],sortK="prazo",asc=true,colF={};
 const cell=(r,k)=>k=="valor"?brl(r[k]):(k=="abertura"||k=="prazo")?dt(r[k]):(r[k]??"");
@@ -119,7 +120,7 @@ try{for(let p=1;p<=mp;p++){const d=await getR(`${API}?dataFinal=${fim}&codigoMod
 if(!d||!d.data||!d.data.length)break;total+=d.data.length;
 for(const x of d.data){if(seen.has(x.numeroControlePNCP))continue;seen.add(x.numeroControlePNCP);const r=map(x);
 if(esf.length&&!esf.includes(r.esf))continue;
-const n=norm(r.objeto+" "+r.condicoes);if(terms.length&&!terms.some(t=>n.includes(t)))continue;rows.push(r)}
+const n=norm(r.objeto+" "+r.condicoes);if(terms.length&&!terms.some(t=>n.includes(t)))continue;Object.assign(r,AN[r.id]||{});rows.push(r)}
 if(p>=(d.totalPaginas||1))break}}catch(e){falhas++;lastErr=e.message}
 feitas++;$("st").textContent=`Buscando… ${feitas}/${nt} consultas (UF/modalidade) · ${rows.length} compatíveis de ${total} contratações lidas`;render()}}
 await Promise.all([work(),work(),work(),work()]);
@@ -137,6 +138,8 @@ if(k=="esfera")return`<td><span class="pill p-${String(r.esf||"x").toLowerCase()
 if(k=="portal")return`<td><span class="pill">${esc(x)}</span></td>`;
 if(k=="valor")return`<td><span class="val">${esc(brl(x))}</span></td>`;
 if(k=="pncp"||k=="origem")return x?`<td><a href="${esc(x)}" target="_blank" rel="noopener">abrir</a></td>`:"<td>—</td>";
+if(k=="habil"){const h=r.habil||"",busy=h=="Analisando…",ok=h&&!busy&&!h.startsWith("Não foi");
+return`<td class="o"${r.hint?` title="${esc(r.hint)}"`:""}>${h?esc(h):""}${ok||busy?"":`<div><button class="s an" data-id="${esc(r.id)}">Analisar edital</button></div>`}</td>`}
 const t=k=="valor"?brl(x):k=="abertura"?dt(x):(x||"—");
 return`<td class="${k=="objeto"?"o":""}">${esc(t)}</td>`}).join("")+"</tr>"}
 let saved={};try{saved=JSON.parse(localStorage.getItem("licSalvas")||"{}")}catch(e){}
@@ -147,6 +150,37 @@ $("ts").tBodies[0].innerHTML=v.map(r=>rowHtml(r,`<td><button class="s rm" data-i
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.classList.contains("fv"))return;const id=t.dataset.id;
 if(t.checked){const r=rows.find(x=>x.id==id);if(r)saved[id]=r}else delete saved[id];persist();renderSaved()});
 document.addEventListener("click",ev=>{const t=ev.target;if(!t.classList.contains("rm"))return;delete saved[t.dataset.id];persist();renderSaved();render()});
+let AN={};try{AN=JSON.parse(localStorage.getItem("licAn")||"{}")}catch(e){}
+function apply(id,o){const r=rows.find(x=>x.id==id);if(r)Object.assign(r,o);if(saved[id])Object.assign(saved[id],o);
+if(o.habil&&o.habil!="Analisando…"&&!o.habil.startsWith("Não foi")){AN[id]={habil:o.habil,hint:o.hint||""};try{localStorage.setItem("licAn",JSON.stringify(AN))}catch(e){}}
+persist();render();renderSaved()}
+function achaPct(txt,re){let m;re.lastIndex=0;while((m=re.exec(txt))){const w=txt.slice(Math.max(0,m.index-160),m.index+300),p=w.match(/(\d{1,2}(?:[.,]\d+)?)\s*(%|por\s*cento)/i);if(p)return{pct:parseFloat(p[1].replace(",",".")),trecho:w}}return null}
+function analisa(txt,valor){txt=txt.replace(/\s+/g," ");const L=[],H=[];
+const pl=achaPct(txt,/patrim[oô]nio\s+l[ií]quido/gi),cc=achaPct(txt,/capital\s+(social|circulante\s+l[ií]quido|m[ií]nimo)/gi);
+if(pl)L.push(`PL mín. ${pl.pct}%`+(valor?` (≈ ${brl(valor*pl.pct/100)})`:""));else if(/patrim[oô]nio\s+l[ií]quido/i.test(txt))L.push("PL citado (sem % detectado)");
+if(cc)L.push(`Capital mín. ${cc.pct}%`+(valor?` (≈ ${brl(valor*cc.pct/100)})`:""));
+if(pl)H.push("PL: …"+pl.trecho+"…");if(cc)H.push("Capital: …"+cc.trecho+"…");
+if(/balan[çc]o\s+patrimonial/i.test(txt))L.push("Balanço patrimonial");
+if(/demonstra[çc][ãa]o\s+do\s+resultado|\bDRE\b/i.test(txt))L.push("DRE");
+const ix=[["Liq. geral",/liquidez\s+geral/i],["Liq. corrente",/liquidez\s+corrente/i],["Solvência geral",/solv[êe]ncia\s+geral/i],["Endividamento",/endividamento/i]].filter(([,re])=>re.test(txt)).map(([n,re])=>{const m=txt.match(new RegExp(re.source+"[^.]{0,200}?(?:igual|maior|superior|menor|inferior)[^.]{0,60}?(\\d+[.,]\\d+)","i"));if(m)H.push(n+": …"+m[0]+"…");return n+(m?` (ref. ${m[1]})`:"")});
+if(ix.length)L.push("Índices: "+ix.join(", "));
+return{habil:L.length?L.join(" · "):"Nenhuma exigência detectada",hint:H.join("\n").slice(0,1500)}}
+let pdfP;function pdfjs(){return pdfP||(pdfP=new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";e.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(pdfjsLib)};e.onerror=()=>no(new Error("pdf.js indisponível"));document.head.appendChild(e)}))}
+async function pdfText(buf){const lib=await pdfjs(),d=await lib.getDocument({data:buf}).promise;let t="";for(let i=1;i<=Math.min(d.numPages,150);i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}return t}
+async function analyze(id){const r=rows.find(x=>x.id==id)||saved[id];if(!r)return;const k=(r.pncp||"").match(/editais\/(\d+)\/(\d+)\/(\d+)/);if(!k)return;
+apply(id,{habil:"Analisando…"});
+try{const base=`https://pncp.gov.br/pncp-api/v1/orgaos/${k[1]}/compras/${k[2]}/${k[3]}/arquivos`;
+let ls=await(await fetch(base)).json();if(!Array.isArray(ls))ls=ls.data||[];
+let pk=ls.filter(a=>/edital|termo|projeto/i.test((a.tipoDocumentoNome||"")+" "+(a.titulo||"")));if(!pk.length)pk=ls;pk=pk.slice(0,4);
+let txt="",n=0;for(const a of pk){const b=await(await fetch((a.url||`${base}/${a.sequencialDocumento}`).replace("http:","https:"))).arrayBuffer();
+if(String.fromCharCode(...new Uint8Array(b.slice(0,4)))!="%PDF")continue;n++;txt+=await pdfText(b)}
+if(!n)return apply(id,{habil:"Não foi possível analisar (edital sem PDF no PNCP)",hint:""});
+if(txt.replace(/\s/g,"").length<300)return apply(id,{habil:"Não foi possível analisar (PDF escaneado, sem texto)",hint:""});
+apply(id,analisa(txt,r.valor))}catch(e){apply(id,{habil:"Não foi possível analisar ("+e.message+")",hint:""})}}
+document.addEventListener("click",ev=>{const t=ev.target;if(t.classList.contains("an"))analyze(t.dataset.id)});
+$("anall").onclick=async()=>{const list=view().filter(r=>!r.habil||r.habil.startsWith("Não foi")).slice(0,20);let i=0,f=0;
+const w=async()=>{while(i<list.length){const r=list[i++];await analyze(r.id);f++;$("st").textContent=`Analisando editais… ${f}/${list.length}`}};
+await Promise.all([w(),w()]);$("st").textContent=`Análise concluída (${list.length} editais). Passe o mouse sobre o resultado para ver os trechos do edital.`};
 function kpi(v){$("k1").textContent=v.length;$("k2").textContent=v.reduce((a,r)=>a+(r.valor||0),0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",notation:"compact"});
 $("k3").textContent=v.filter(r=>r.prazo&&new Date(r.prazo)>Date.now()&&new Date(r.prazo)-Date.now()<3*864e5).length}
 function render(){const v=view();$("csv").disabled=!v.length;kpi(v);
@@ -167,5 +201,6 @@ function sync(){$("topin").style.width=$("t").scrollWidth+"px"}
 let lock=false;$("top").onscroll=()=>{if(lock){lock=false;return}lock=true;$("w").scrollLeft=$("top").scrollLeft};
 $("w").onscroll=()=>{if(lock){lock=false;return}lock=true;$("top").scrollLeft=$("w").scrollLeft};
 window.addEventListener("resize",sync);new MutationObserver(sync).observe($("t"),{childList:true,subtree:true});
+const TERMOS_PADRAO=$("termos").defaultValue,resetT=()=>{$("termos").value=TERMOS_PADRAO};resetT();addEventListener("pageshow",resetT);$("rt").onclick=resetT;
 render();renderSaved();sync();
 </script></body></html>
