@@ -82,7 +82,8 @@ motorista</textarea></div>
 
 <div class="card"><h2>⭐ Licitações salvas (<span id="ns">0</span>)</h2>
 <div style="margin-bottom:8px"><button class="s" id="csvs">Exportar salvas (CSV)</button><span style="color:var(--m)">Ficam salvas neste navegador. Marque a caixa "Salvar" na tabela de resultados.</span></div>
-<div class="w"><table id="ts" style="min-width:1500px"><thead></thead><tbody></tbody></table></div></div>
+<div id="top2" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="top2in" style="height:1px"></div></div>
+<div class="w" id="w2"><table id="ts" style="min-width:1500px"><thead></thead><tbody></tbody></table></div></div>
 <input type="file" id="fpdf" accept=".pdf,application/pdf" multiple style="display:none">
 <script>
 const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1/contratacoes/proposta";
@@ -208,6 +209,10 @@ function sync(){$("topin").style.width=$("t").scrollWidth+"px"}
 let lock=false;$("top").onscroll=()=>{if(lock){lock=false;return}lock=true;$("w").scrollLeft=$("top").scrollLeft};
 $("w").onscroll=()=>{if(lock){lock=false;return}lock=true;$("top").scrollLeft=$("w").scrollLeft};
 window.addEventListener("resize",sync);new MutationObserver(sync).observe($("t"),{childList:true,subtree:true});
+function sync2(){$("top2in").style.width=$("ts").scrollWidth+"px"}
+let lk2=false;$("top2").onscroll=()=>{if(lk2){lk2=false;return}lk2=true;$("w2").scrollLeft=$("top2").scrollLeft};
+$("w2").onscroll=()=>{if(lk2){lk2=false;return}lk2=true;$("top2").scrollLeft=$("w2").scrollLeft};
+addEventListener("resize",sync2);new MutationObserver(sync2).observe($("ts"),{childList:true,subtree:true});sync2();
 const TERMOS_PADRAO=$("termos").defaultValue,resetT=()=>{$("termos").value=TERMOS_PADRAO};resetT();addEventListener("pageshow",resetT);$("rt").onclick=resetT;
 render();renderSaved();sync();
 </script></body></html>
