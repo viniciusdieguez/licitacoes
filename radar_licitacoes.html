@@ -18,7 +18,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offse
 .chk label{display:inline-flex;gap:5px;align-items:center;margin:0 12px 0 0;color:var(--t);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}.chk input{width:auto}
 button{padding:9px 16px;border:0;border-radius:8px;background:var(--a);color:#fff;font:inherit;font-weight:600;cursor:pointer;margin-right:8px}
 button:hover{filter:brightness(1.1)}button.s{background:transparent;color:var(--a);border:1px solid var(--a)}button:disabled{opacity:.5;cursor:wait}
-a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}#st{margin-top:10px;color:var(--m);font-size:13px}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}#st{white-space:pre-line;margin-top:10px;color:var(--m);font-size:13px}
 .w{overflow:auto;max-height:calc(100vh - 90px);border:1px solid var(--b);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:1500px;background:var(--c)}
 th,td{padding:9px 10px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
@@ -39,7 +39,7 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 <div><label>Valor máximo (R$)</label><input id="vmax" type="number"></div>
 <div><label>Portal de origem</label><select id="por"><option value="">Todos</option><option>Compras.gov.br</option><option>Portal de Compras MG</option><option>BLL</option><option>BNC</option><option>Licitanet</option><option>Portal de Compras Públicas</option><option>Licitações-e (BB)</option><option>Outros</option></select></div>
 <div><label>Órgão contém</label><input id="org"></div>
-<div><label>Máx. páginas por modalidade</label><input id="mp" type="number" value="10" min="1" max="100"></div>
+<div><label>Máx. páginas por modalidade</label><input id="mp" type="number" value="30" min="1" max="100"></div>
 </div>
 <div class="chk" style="margin-top:10px"><label style="margin-right:8px">Esfera:</label>
 <label><input type="checkbox" class="esf" value="F" checked>Federal</label><label><input type="checkbox" class="esf" value="E" checked>Estadual</label><label><input type="checkbox" class="esf" value="M">Municipal</label></div>
@@ -83,12 +83,13 @@ motorista</textarea></div>
 <div class="card"><h2>⭐ Licitações salvas (<span id="ns">0</span>)</h2>
 <div style="margin-bottom:8px"><button class="s" id="csvs">Exportar salvas (CSV)</button><span style="color:var(--m)">Ficam salvas neste navegador. Marque a caixa "Salvar" na tabela de resultados.</span></div>
 <div class="w"><table id="ts" style="min-width:1500px"><thead></thead><tbody></tbody></table></div></div>
+<input type="file" id="fpdf" accept=".pdf,application/pdf" multiple style="display:none">
 <script>
 const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1/contratacoes/proposta";
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const brl=v=>v==null?"—":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const dt=s=>s?new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—";
-const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["habil","Habilitação econ.-financeira (análise do edital)"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
+const COLS=[["cidade","Cidade"],["uf","UF"],["esfera","Esfera"],["orgao","Órgão"],["unidade","Unidade"],["modalidade","Modalidade"],["portal","Portal de origem"],["objeto","Objeto"],["termos","Termos encontrados"],["valor","Valor total estimado"],["vigencia","Período de contrato (extraído do texto)"],["abertura","Abertura das propostas"],["prazo","Prazo máx. proposta"],["situacao","Situação"],["disputa","Modo de disputa"],["srp","Registro de preços"],["amparo","Amparo legal"],["condicoes","Condições / info. complementar"],["habil","Habilitação econ.-financeira (análise do edital)"],["pncp","Link PNCP"],["origem","Link sistema de origem"]];
 const ESF={F:"Federal",E:"Estadual",M:"Municipal",D:"Distrital"};
 let rows=[],sortK="prazo",asc=true,colF={};
 const cell=(r,k)=>k=="valor"?brl(r[k]):(k=="abertura"||k=="prazo")?dt(r[k]):(r[k]??"");
@@ -111,7 +112,7 @@ $("go").onclick=async()=>{
 const btn=$("go");btn.disabled=true;rows=[];render();
 const fim=new Date(Date.now()+(+$("dias").value||60)*864e5).toISOString().slice(0,10).replace(/-/g,"");
 const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[...document.querySelectorAll(".esf:checked")].map(e=>e.value);
-const terms=$("termos").value.split("\n").map(norm).filter(Boolean),mp=+$("mp").value||10,seen=new Set();
+const tl=$("termos").value.split("\n").map(x=>x.trim()).filter(Boolean),orig={};tl.forEach(t=>{const k=norm(t);if(!orig[k])orig[k]=t});const terms=Object.keys(orig),mp=+$("mp").value||10,seen=new Set(),cnt={};let capped=0;
 let total=0,falhas=0,feitas=0,lastErr="";const ufs=$("uf").value?[$("uf").value]:UFS,tasks=[];
 ufs.forEach(u=>mods.forEach(m=>tasks.push([u,m])));const nt=tasks.length;
 const getR=async u=>{for(let i=0;i<3;i++){try{return await get(u)}catch(e){if(i==2)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}}};
@@ -120,11 +121,11 @@ try{for(let p=1;p<=mp;p++){const d=await getR(`${API}?dataFinal=${fim}&codigoMod
 if(!d||!d.data||!d.data.length)break;total+=d.data.length;
 for(const x of d.data){if(seen.has(x.numeroControlePNCP))continue;seen.add(x.numeroControlePNCP);const r=map(x);
 if(esf.length&&!esf.includes(r.esf))continue;
-const n=norm(r.objeto+" "+r.condicoes);if(terms.length&&!terms.some(t=>n.includes(t)))continue;Object.assign(r,AN[r.id]||{});rows.push(r)}
-if(p>=(d.totalPaginas||1))break}}catch(e){falhas++;lastErr=e.message}
+const n=norm(r.objeto+" "+r.condicoes);const mt=terms.filter(t=>n.includes(t)).map(t=>orig[t]);if(terms.length&&!mt.length)continue;mt.forEach(t=>cnt[t]=(cnt[t]||0)+1);r.termos=mt.join(", ");Object.assign(r,AN[r.id]||{});rows.push(r)}
+if(p>=(d.totalPaginas||1))break;if(p==mp)capped++}}catch(e){falhas++;lastErr=e.message}
 feitas++;$("st").textContent=`Buscando… ${feitas}/${nt} consultas (UF/modalidade) · ${rows.length} compatíveis de ${total} contratações lidas`;render()}}
 await Promise.all([work(),work(),work(),work()]);
-$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`+(falhas?` Atenção: ${falhas} de ${nt} consultas falharam (${lastErr}); tente pesquisar de novo ou use uma UF específica.`:"");
+$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`+`\nPor termo: ${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+" ("+v+")").join(" · ")||"nenhum"}.`+(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).length?`\nSem nenhum resultado: ${[...new Set(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).map(t=>orig[norm(t)]))].join(", ")}.`:"")+(capped?`\n⚠ ${capped} consultas atingiram o limite de páginas; aumente "Máx. páginas por modalidade" para não perder licitações.`:"")+(falhas?` Atenção: ${falhas} de ${nt} consultas falharam (${lastErr}); tente pesquisar de novo ou use uma UF específica.`:"");
 btn.disabled=false};
 $("uf").innerHTML='<option value="">Todos os estados</option>'+UFS.map(u=>`<option>${u}</option>`).join("");$("uf").value="";
 function view(){const q=norm($("q").value),s=$("sit").value,c=norm($("cid").value),o=norm($("org").value),a=+$("vmin").value||0,b=+$("vmax").value||Infinity;
@@ -139,7 +140,7 @@ if(k=="portal")return`<td><span class="pill">${esc(x)}</span></td>`;
 if(k=="valor")return`<td><span class="val">${esc(brl(x))}</span></td>`;
 if(k=="pncp"||k=="origem")return x?`<td><a href="${esc(x)}" target="_blank" rel="noopener">abrir</a></td>`:"<td>—</td>";
 if(k=="habil"){const h=r.habil||"",busy=h=="Analisando…",ok=h&&!busy&&!h.startsWith("Não foi");
-return`<td class="o"${r.hint?` title="${esc(r.hint)}"`:""}>${h?esc(h):""}${ok||busy?"":`<div><button class="s an" data-id="${esc(r.id)}">Analisar edital</button></div>`}</td>`}
+return`<td class="o"${r.hint?` title="${esc(r.hint)}"`:""}>${h?esc(h):""}${ok||busy?"":`<div><button class="s an" data-id="${esc(r.id)}">Analisar edital</button><button class="s up" data-id="${esc(r.id)}">Enviar PDF</button></div>`}</td>`}
 const t=k=="valor"?brl(x):k=="abertura"?dt(x):(x||"—");
 return`<td class="${k=="objeto"?"o":""}">${esc(t)}</td>`}).join("")+"</tr>"}
 let saved={};try{saved=JSON.parse(localStorage.getItem("licSalvas")||"{}")}catch(e){}
@@ -169,15 +170,21 @@ let pdfP;function pdfjs(){return pdfP||(pdfP=new Promise((ok,no)=>{const e=docum
 async function pdfText(buf){const lib=await pdfjs(),d=await lib.getDocument({data:buf}).promise;let t="";for(let i=1;i<=Math.min(d.numPages,150);i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}return t}
 async function analyze(id){const r=rows.find(x=>x.id==id)||saved[id];if(!r)return;const k=(r.pncp||"").match(/editais\/(\d+)\/(\d+)\/(\d+)/);if(!k)return;
 apply(id,{habil:"Analisando…"});
-try{const base=`https://pncp.gov.br/pncp-api/v1/orgaos/${k[1]}/compras/${k[2]}/${k[3]}/arquivos`;
-let ls=await(await fetch(base)).json();if(!Array.isArray(ls))ls=ls.data||[];
+try{let base,ls;for(const b of["https://pncp.gov.br/api/pncp/v1","https://pncp.gov.br/pncp-api/v1"]){try{const u=`${b}/orgaos/${k[1]}/compras/${k[2]}/${k[3]}/arquivos`,rr=await fetch(u);if(!rr.ok)continue;ls=await rr.json();base=u;break}catch(e){}}
+if(!base)throw new Error("o PNCP bloqueou o acesso direto; use Enviar PDF");
+if(!Array.isArray(ls))ls=ls.data||[];
 let pk=ls.filter(a=>/edital|termo|projeto/i.test((a.tipoDocumentoNome||"")+" "+(a.titulo||"")));if(!pk.length)pk=ls;pk=pk.slice(0,4);
-let txt="",n=0;for(const a of pk){const b=await(await fetch((a.url||`${base}/${a.sequencialDocumento}`).replace("http:","https:"))).arrayBuffer();
+let txt="",n=0;for(const a of pk){const b=await(await fetch(a.sequencialDocumento!=null?`${base}/${a.sequencialDocumento}`:(a.url||"").replace("http:","https:"))).arrayBuffer();
 if(String.fromCharCode(...new Uint8Array(b.slice(0,4)))!="%PDF")continue;n++;txt+=await pdfText(b)}
 if(!n)return apply(id,{habil:"Não foi possível analisar (edital sem PDF no PNCP)",hint:""});
 if(txt.replace(/\s/g,"").length<300)return apply(id,{habil:"Não foi possível analisar (PDF escaneado, sem texto)",hint:""});
-apply(id,analisa(txt,r.valor))}catch(e){apply(id,{habil:"Não foi possível analisar ("+e.message+")",hint:""})}}
-document.addEventListener("click",ev=>{const t=ev.target;if(t.classList.contains("an"))analyze(t.dataset.id)});
+apply(id,analisa(txt,r.valor))}catch(e){apply(id,{habil:"Não foi possível analisar ("+(e.message=="Failed to fetch"?"o PNCP bloqueou o acesso direto; use Enviar PDF":e.message)+")",hint:""})}}
+let upId=null;
+document.addEventListener("click",ev=>{const t=ev.target;if(t.classList.contains("an"))analyze(t.dataset.id);if(t.classList.contains("up")){upId=t.dataset.id;$("fpdf").value="";$("fpdf").click()}});
+$("fpdf").onchange=async e=>{const id=upId,fl=[...e.target.files];if(!id||!fl.length)return;const r=rows.find(x=>x.id==id)||saved[id];apply(id,{habil:"Analisando…"});
+try{let txt="";for(const f of fl)txt+=await pdfText(await f.arrayBuffer());
+if(txt.replace(/\s/g,"").length<300)return apply(id,{habil:"Não foi possível analisar (PDF escaneado, sem texto)",hint:""});
+apply(id,analisa(txt,r&&r.valor))}catch(err){apply(id,{habil:"Não foi possível analisar ("+err.message+")",hint:""})}};
 $("anall").onclick=async()=>{const list=view().filter(r=>!r.habil||r.habil.startsWith("Não foi")).slice(0,20);let i=0,f=0;
 const w=async()=>{while(i<list.length){const r=list[i++];await analyze(r.id);f++;$("st").textContent=`Analisando editais… ${f}/${list.length}`}};
 await Promise.all([w(),w()]);$("st").textContent=`Análise concluída (${list.length} editais). Passe o mouse sobre o resultado para ver os trechos do edital.`};
