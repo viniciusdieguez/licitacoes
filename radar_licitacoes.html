@@ -28,7 +28,7 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 .p-f{background:#d5f5ef;color:#0b5c52}.p-e{background:#e3e8ff;color:#3730a3}.p-m{background:#fdecc8;color:#8a5a00}
 .val{font-weight:700;color:var(--a);white-space:nowrap}.bd{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--b);font-weight:600;white-space:nowrap}.bd.r{background:#ffe8cc;color:#b4470a}
 </style></head><body>
-<div class="hero"><small>VDM · RADAR DE LICITAÇÕES</small><h1>Radar de licitações<br><em>mão de obra terceirizada</em></h1><p>Dados do PNCP (compras.gov.br e Portal de Compras MG) · somente contratações com proposta aberta</p></div>
+<div class="hero"><small>VDM · RADAR DE LICITAÇÕES</small><h1>Radar de licitações<br><em>mão de obra terceirizada</em></h1><p>Dados do PNCP (compras.gov.br e Portal de Compras MG) · somente contratações com proposta aberta · versão 09/12 (busca com repetição automática)</p></div>
 <div class="kpis"><div class="kpi"><b id="k1">0</b><span>Licitações encontradas</span></div><div class="kpi"><b id="k2">R$ 0</b><span>Valor total estimado</span></div><div class="kpi"><b id="k3">0</b><span>Encerram em até 3 dias</span></div><div class="kpi"><b id="k4">0</b><span>Salvas</span></div></div>
 
 <div class="card"><h2>Filtros da busca</h2><div class="g">
@@ -134,7 +134,7 @@ const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[.
 const tl=$("termos").value.split("\n").map(x=>x.trim()).filter(Boolean),orig={};tl.forEach(t=>{const k=norm(t);if(!orig[k])orig[k]=t});const terms=Object.keys(orig),mp=+$("mp").value||10,seen=new Set(),cnt={};let capped=0;
 let total=0,falhas=0,feitas=0,lastErr="";const ufs=$("uf").value?[$("uf").value]:UFS,tasks=[];
 ufs.forEach(u=>mods.forEach(m=>tasks.push([u,m])));const nt=tasks.length;
-const failedT=[],getR=async u=>{for(let i=0;i<5;i++){try{await new Promise(r=>setTimeout(r,250));return await get(u)}catch(e){if(i==4)throw e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}};
+let dly=250;const failedT=[],getR=async u=>{for(let i=0;i<5;i++){try{await new Promise(r=>setTimeout(r,dly));const d=await get(u);dly=Math.max(250,dly*.8);return d}catch(e){dly=Math.min(5000,dly*2);if(i==4)throw e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}};
 async function work(){while(tasks.length){const[uf,m]=tasks.shift();
 try{for(let p=1;p<=mp;p++){const d=await getR(`${API}?dataFinal=${fim}&codigoModalidadeContratacao=${m}&uf=${uf}&pagina=${p}&tamanhoPagina=50`);
 if(!d||!d.data||!d.data.length)break;total+=d.data.length;
