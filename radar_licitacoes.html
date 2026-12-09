@@ -32,19 +32,19 @@ th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){
 <div class="kpis"><div class="kpi"><b id="k1">0</b><span>Licitações encontradas</span></div><div class="kpi"><b id="k2">R$ 0</b><span>Valor total estimado</span></div><div class="kpi"><b id="k3">0</b><span>Encerram em até 3 dias</span></div><div class="kpi"><b id="k4">0</b><span>Salvas</span></div></div>
 
 <div class="card"><h2>Filtros da busca</h2><div class="g">
-<div><label>UF do órgão</label><select id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
-<div><label>Cidade contém</label><input id="cid" placeholder="ex.: Belo Horizonte"></div>
-<div><label>Prazo da proposta (dias)</label><input id="dias" type="number" value="60" min="1" max="365"></div>
-<div><label>Valor mínimo (R$)</label><input id="vmin" type="number" placeholder="0"></div>
-<div><label>Valor máximo (R$)</label><input id="vmax" type="number"></div>
-<div><label>Portal de origem</label><select id="por"><option value="">Todos</option><option>Compras.gov.br</option><option>Portal de Compras MG</option><option>BLL</option><option>BNC</option><option>Licitanet</option><option>Portal de Compras Públicas</option><option>Licitações-e (BB)</option><option>Outros</option></select></div>
-<div><label>Órgão contém</label><input id="org"></div>
-<div><label>Máx. páginas por modalidade</label><input id="mp" type="number" value="30" min="1" max="100"></div>
+<div><label>UF do órgão</label><select autocomplete="off" id="uf"><option value="MG" selected>MG</option><option value="">Todos os estados</option></select></div>
+<div><label>Cidade contém</label><input autocomplete="off" id="cid" placeholder="ex.: Belo Horizonte"></div>
+<div><label>Prazo da proposta (dias)</label><input autocomplete="off" id="dias" type="number" value="60" min="1" max="365"></div>
+<div><label>Valor mínimo (R$)</label><input autocomplete="off" id="vmin" type="number" placeholder="0"></div>
+<div><label>Valor máximo (R$)</label><input autocomplete="off" id="vmax" type="number"></div>
+<div><label>Portal de origem</label><select autocomplete="off" id="por"><option value="">Todos</option><option>Compras.gov.br</option><option>Portal de Compras MG</option><option>BLL</option><option>BNC</option><option>Licitanet</option><option>Portal de Compras Públicas</option><option>Licitações-e (BB)</option><option>Outros</option></select></div>
+<div><label>Órgão contém</label><input autocomplete="off" id="org"></div>
+<div><label>Máx. páginas por modalidade</label><input autocomplete="off" id="mp" type="number" value="30" min="1" max="100"></div>
 </div>
 <div class="chk" style="margin-top:10px"><label style="margin-right:8px">Esfera:</label>
-<label><input type="checkbox" class="esf" value="F" checked>Federal</label><label><input type="checkbox" class="esf" value="E" checked>Estadual</label><label><input type="checkbox" class="esf" value="M">Municipal</label></div>
+<label><input autocomplete="off" type="checkbox" class="esf" value="F" checked>Federal</label><label><input autocomplete="off" type="checkbox" class="esf" value="E" checked>Estadual</label><label><input autocomplete="off" type="checkbox" class="esf" value="M">Municipal</label></div>
 <div class="chk" style="margin-top:8px"><label style="margin-right:8px">Modalidade:</label>
-<label><input type="checkbox" class="mod" value="6" checked>Pregão eletrônico</label><label><input type="checkbox" class="mod" value="4" checked>Concorrência eletrônica</label><label><input type="checkbox" class="mod" value="5" checked>Concorrência presencial</label><label><input type="checkbox" class="mod" value="7" checked>Pregão presencial</label><label><input type="checkbox" class="mod" value="8" checked>Dispensa</label><label><input type="checkbox" class="mod" value="12" checked>Credenciamento</label></div>
+<label><input autocomplete="off" type="checkbox" class="mod" value="6" checked>Pregão eletrônico</label><label><input autocomplete="off" type="checkbox" class="mod" value="4" checked>Concorrência eletrônica</label><label><input autocomplete="off" type="checkbox" class="mod" value="5" checked>Concorrência presencial</label><label><input autocomplete="off" type="checkbox" class="mod" value="7" checked>Pregão presencial</label><label><input autocomplete="off" type="checkbox" class="mod" value="8" checked>Dispensa</label><label><input autocomplete="off" type="checkbox" class="mod" value="12" checked>Credenciamento</label></div>
 <div style="margin-top:10px"><label>Termos de busca (um por linha; basta aparecer um deles no objeto)</label>
 <textarea id="termos" autocomplete="off" spellcheck="false">treinamento
 capacitação
@@ -90,8 +90,8 @@ motorista</textarea></div>
 <a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener">PNCP</a></div>
 <div id="st"></div></div>
 
-<div class="card"><h2>Resultados</h2><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input id="q"></div>
-<div><label>Situação</label><select id="sit"><option value="">Todas</option></select></div>
+<div class="card"><h2>Resultados</h2><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input autocomplete="off" id="q"></div>
+<div><label>Situação</label><select autocomplete="off" id="sit"><option value="">Todas</option></select></div>
 <div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div>
 <div><label>&nbsp;</label><button class="s" id="anall">Analisar editais filtrados (até 20)</button></div></div>
 <div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
@@ -101,7 +101,7 @@ motorista</textarea></div>
 <div style="margin-bottom:8px"><button class="s" id="csvs">Exportar salvas (CSV)</button><span style="color:var(--m)">Ficam salvas neste navegador. Marque a caixa "Salvar" na tabela de resultados.</span></div>
 <div id="top2" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="top2in" style="height:1px"></div></div>
 <div class="w" id="w2"><table id="ts" style="min-width:1500px"><thead></thead><tbody></tbody></table></div></div>
-<input type="file" id="fpdf" accept=".pdf,application/pdf" multiple style="display:none">
+<input autocomplete="off" type="file" id="fpdf" accept=".pdf,application/pdf" multiple style="display:none">
 <script>
 const $=id=>document.getElementById(id),API="https://pncp.gov.br/api/consulta/v1/contratacoes/proposta";
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -134,17 +134,19 @@ const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[.
 const tl=$("termos").value.split("\n").map(x=>x.trim()).filter(Boolean),orig={};tl.forEach(t=>{const k=norm(t);if(!orig[k])orig[k]=t});const terms=Object.keys(orig),mp=+$("mp").value||10,seen=new Set(),cnt={};let capped=0;
 let total=0,falhas=0,feitas=0,lastErr="";const ufs=$("uf").value?[$("uf").value]:UFS,tasks=[];
 ufs.forEach(u=>mods.forEach(m=>tasks.push([u,m])));const nt=tasks.length;
-const getR=async u=>{for(let i=0;i<3;i++){try{return await get(u)}catch(e){if(i==2)throw e;await new Promise(r=>setTimeout(r,800*(i+1)))}}};
+const failedT=[],getR=async u=>{for(let i=0;i<5;i++){try{await new Promise(r=>setTimeout(r,250));return await get(u)}catch(e){if(i==4)throw e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}};
 async function work(){while(tasks.length){const[uf,m]=tasks.shift();
 try{for(let p=1;p<=mp;p++){const d=await getR(`${API}?dataFinal=${fim}&codigoModalidadeContratacao=${m}&uf=${uf}&pagina=${p}&tamanhoPagina=50`);
 if(!d||!d.data||!d.data.length)break;total+=d.data.length;
 for(const x of d.data){if(seen.has(x.numeroControlePNCP))continue;seen.add(x.numeroControlePNCP);const r=map(x);
 if(esf.length&&!esf.includes(r.esf))continue;
 const n=norm(r.objeto+" "+r.condicoes);const mt=terms.filter(t=>has(n,t)).map(t=>orig[t]);if(terms.length&&!mt.length)continue;mt.forEach(t=>cnt[t]=(cnt[t]||0)+1);r.termos=mt.join(", ");Object.assign(r,AN[r.id]||{});rows.push(r)}
-if(p>=(d.totalPaginas||1))break;if(p==mp)capped++}}catch(e){falhas++;lastErr=e.message}
-feitas++;$("st").textContent=`Buscando… ${feitas}/${nt} consultas (UF/modalidade) · ${rows.length} compatíveis de ${total} contratações lidas`;render()}}
-await Promise.all([work(),work(),work(),work()]);
-$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`+`\nPor termo: ${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+" ("+v+")").join(" · ")||"nenhum"}.`+(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).length?`\nSem nenhum resultado: ${[...new Set(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).map(t=>orig[norm(t)]))].join(", ")}.`:"")+(capped?`\n⚠ ${capped} consultas atingiram o limite de páginas; aumente "Máx. páginas por modalidade" para não perder licitações.`:"")+(falhas?` Atenção: ${falhas} de ${nt} consultas falharam (${lastErr}); tente pesquisar de novo ou use uma UF específica.`:"");
+if(p>=(d.totalPaginas||1))break;if(p==mp)capped++}}catch(e){failedT.push([uf,m]);lastErr=e.message}
+feitas++;$("st").textContent=`Buscando… ${Math.min(feitas,nt)}/${nt} consultas (UF/modalidade) · ${rows.length} compatíveis de ${total} contratações lidas`;render()}}
+await Promise.all([work(),work()]);
+for(let pass=1;pass<=3&&failedT.length;pass++){$("st").textContent=`Repetindo ${failedT.length} consultas que falharam (tentativa ${pass}/3)…`;await new Promise(r=>setTimeout(r,3000*pass));tasks.push(...failedT.splice(0));await work()}
+falhas=failedT.length;
+$("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${total} contratações abertas analisadas).`+`\nPor termo: ${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+" ("+v+")").join(" · ")||"nenhum"}.`+(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).length?`\nSem nenhum resultado: ${[...new Set(tl.filter(t=>!cnt[t]&&!tl.some(u=>u!=t&&norm(u)==norm(t)&&cnt[u])).map(t=>orig[norm(t)]))].join(", ")}.`:"")+(capped?`\n⚠ ${capped} consultas atingiram o limite de páginas; aumente "Máx. páginas por modalidade" para não perder licitações.`:"")+(falhas?` Atenção: ${falhas} de ${nt} consultas ainda falharam mesmo após repetir (${lastErr}) nas UFs ${[...new Set(failedT.map(x=>x[0]))].join(", ")}. Os resultados já encontrados foram mantidos; clique em Pesquisar de novo ou escolha uma UF específica.`:"");
 btn.disabled=false};
 $("uf").innerHTML='<option value="">Todos os estados</option>'+UFS.map(u=>`<option>${u}</option>`).join("");$("uf").value="";
 function view(){const q=norm($("q").value),s=$("sit").value,c=norm($("cid").value),o=norm($("org").value),a=+$("vmin").value||0,b=+$("vmax").value||Infinity;
@@ -211,12 +213,12 @@ function kpi(v){$("k1").textContent=v.length;$("k2").textContent=v.reduce((a,r)=
 $("k3").textContent=v.filter(r=>r.prazo&&new Date(r.prazo)>Date.now()&&new Date(r.prazo)-Date.now()<3*864e5).length}
 function render(){const v=view();$("csv").disabled=!v.length;kpi(v);
 const ss=[...new Set(rows.map(r=>r.situacao))];if($("sit").options.length!=ss.length+1){const cur=$("sit").value;$("sit").innerHTML='<option value="">Todas</option>'+ss.map(x=>`<option>${x}</option>`).join("");$("sit").value=cur}
-if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr><th>Salvar</th>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
+if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr><th>Salvar</th>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input autocomplete="off" class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
 document.querySelectorAll(".sl").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()});
 document.querySelectorAll(".cf").forEach(i=>i.oninput=()=>{colF[i.dataset.k]=i.value;render()})}
 document.querySelectorAll(".ind").forEach(i=>i.textContent=i.dataset.k==sortK?(asc?" ▲":" ▼"):" ⇅");
 const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-$("t").tBodies[0].innerHTML=v.map(r=>rowHtml(r,`<td><input type="checkbox" class="fv" data-id="${r.id}" ${saved[r.id]?"checked":""}></td>`)).join("");}
+$("t").tBodies[0].innerHTML=v.map(r=>rowHtml(r,`<td><input autocomplete="off" type="checkbox" class="fv" data-id="${r.id}" ${saved[r.id]?"checked":""}></td>`)).join("");}
 $("lf").onclick=()=>{colF={};document.querySelectorAll(".cf").forEach(i=>i.value="");render()};
 ["q","sit","por","cid","org","vmin","vmax"].forEach(i=>$(i).oninput=render);
 function dl(list,name){const q=s=>'"'+String(s??"").replace(/"/g,'""').replace(/\s+/g," ")+'"';
