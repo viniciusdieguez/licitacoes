@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%;min-width:1500px;background:var(--c)}
 th,td{padding:9px 10px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top;font-size:12.5px}
 th{position:sticky;top:0;background:var(--z);white-space:nowrap;z-index:2}.sl{cursor:pointer;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--m);margin-bottom:5px}
 th input{min-width:90px;padding:4px 6px;font-size:12px}tbody tr:nth-child(even){background:var(--z)}tbody tr:hover{background:rgba(13,148,136,.09)}td.o{min-width:340px;max-width:440px}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--b);color:var(--t);white-space:nowrap}
+.mini td{padding:5px 10px;font-size:12px;color:var(--m);opacity:.8;background:var(--z)}.hd,.sh{padding:3px 9px;font-size:11.5px;margin:4px 0 0}.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--b);color:var(--t);white-space:nowrap}
 .p-f{background:#d5f5ef;color:#0b5c52}.p-e{background:#e3e8ff;color:#3730a3}.p-m{background:#fdecc8;color:#8a5a00}
 .val{font-weight:700;color:var(--a);white-space:nowrap}.bd{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--b);font-weight:600;white-space:nowrap}.bd.r{background:#ffe8cc;color:#b4470a}
 </style></head><body>
@@ -93,6 +93,8 @@ motorista</textarea></div>
 <div class="card"><h2>Resultados</h2><div class="g" style="margin-bottom:10px"><div><label>Filtrar resultados (texto livre)</label><input autocomplete="off" id="q"></div>
 <div><label>Situação</label><select autocomplete="off" id="sit"><option value="">Todas</option></select></div>
 <div><label>&nbsp;</label><button class="s" id="lf">Limpar filtros das colunas</button></div>
+<div><label>Licitações ocultas</label><select id="ocm" autocomplete="off"><option value="min">Minimizadas</option><option value="esc">Esconder</option><option value="nor">Mostrar normalmente</option></select></div>
+<div><label>&nbsp;</label><button class="s" id="ocr">Restaurar todas as ocultas (0)</button></div>
 <div><label>&nbsp;</label><button class="s" id="anall">Analisar editais filtrados (até 20)</button></div></div>
 <div id="top" style="overflow-x:scroll;overflow-y:hidden;height:18px"><div id="topin" style="height:1px"></div></div>
 <div class="w" id="w"><table id="t"><thead></thead><tbody></tbody></table></div></div>
@@ -128,7 +130,7 @@ async function get(url){const r=await fetch(url);if(r.status==204)return null;if
 const has=(n,t)=>{let i=-1;while((i=n.indexOf(t,i+1))>=0){if(i==0||!/[a-z0-9]/.test(n[i-1]))return true}return false};
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 $("go").onclick=async()=>{
-const btn=$("go");btn.disabled=true;rows=[];render();
+const btn=$("go");btn.disabled=true;rows=[];hideNow.clear();render();
 const fim=new Date(Date.now()+(+$("dias").value||60)*864e5).toISOString().slice(0,10).replace(/-/g,"");
 const mods=[...document.querySelectorAll(".mod:checked")].map(e=>e.value),esf=[...document.querySelectorAll(".esf:checked")].map(e=>e.value);
 const tl=$("termos").value.split("\n").map(x=>x.trim()).filter(Boolean),orig={};tl.forEach(t=>{const k=norm(t);if(!orig[k])orig[k]=t});const terms=Object.keys(orig),mp=+$("mp").value||10,seen=new Set(),cnt={};let capped=0;
@@ -150,7 +152,7 @@ $("st").textContent=`Concluído: ${rows.length} licitações compatíveis (de ${
 btn.disabled=false};
 $("uf").innerHTML='<option value="">Todos os estados</option>'+UFS.map(u=>`<option>${u}</option>`).join("");$("uf").value="";
 function view(){const q=norm($("q").value),s=$("sit").value,c=norm($("cid").value),o=norm($("org").value),a=+$("vmin").value||0,b=+$("vmax").value||Infinity;
-let v=rows.filter(r=>colOk(r)&&(!q||norm(Object.values(r).join(" ")).includes(q))&&(!s||r.situacao==s)&&(!$("por").value||r.portal==$("por").value||($("por").value=="Outros"&&r.portal=="Não informado"))&&(!c||norm(r.cidade).includes(c))&&(!o||norm(r.orgao).includes(o))&&((r.valor||0)>=a)&&((r.valor||0)<=b));
+let v=rows.filter(r=>!hideNow.has(r.id)&&($("ocm").value!="esc"||!oc[r.id])&&colOk(r)&&(!q||norm(Object.values(r).join(" ")).includes(q))&&(!s||r.situacao==s)&&(!$("por").value||r.portal==$("por").value||($("por").value=="Outros"&&r.portal=="Não informado"))&&(!c||norm(r.cidade).includes(c))&&(!o||norm(r.orgao).includes(o))&&((r.valor||0)>=a)&&((r.valor||0)<=b));
 return v.sort((x,y)=>{let A=x[sortK],B=y[sortK];if(typeof A=="string"){A=A.toLowerCase();B=(B||"").toLowerCase()}else{A=A??-1;B=B??-1}return(A>B?1:A<B?-1:0)*(asc?1:-1)})}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function rowHtml(r,first){const exp=r.prazo&&new Date(r.prazo)<Date.now(),urg=r.prazo&&!exp&&new Date(r.prazo)-Date.now()<3*864e5;
@@ -209,22 +211,29 @@ apply(id,analisa(txt,r&&r.valor))}catch(err){apply(id,{habil:"Não foi possível
 $("anall").onclick=async()=>{const list=view().filter(r=>!r.habil||r.habil.startsWith("Não foi")).slice(0,20);let i=0,f=0;
 const w=async()=>{while(i<list.length){const r=list[i++];await analyze(r.id);f++;$("st").textContent=`Analisando editais… ${f}/${list.length}`}};
 await Promise.all([w(),w()]);$("st").textContent=`Análise concluída (${list.length} editais). Passe o mouse sobre o resultado para ver os trechos do edital.`};
+let oc={};try{oc=JSON.parse(localStorage.getItem("licOc")||"{}")}catch(e){}
+const hideNow=new Set(),persistOc=()=>{try{localStorage.setItem("licOc",JSON.stringify(oc))}catch(e){}};
+function miniRow(r){const o=r.objeto||"";return`<tr class="mini"><td><button class="s sh" data-id="${esc(r.id)}">Mostrar</button></td><td colspan="${COLS.length}"><span class="pill">oculta</span> ${esc(r.cidade||"—")}/${esc(r.uf)} · ${esc(r.orgao)} · ${esc(o.slice(0,110))}${o.length>110?"…":""} · <b>${esc(brl(r.valor))}</b> · prazo ${esc(dt(r.prazo))}</td></tr>`}
+document.addEventListener("click",ev=>{const t=ev.target;
+if(t.classList.contains("hd")){oc[t.dataset.id]={t:Date.now()};hideNow.add(t.dataset.id);persistOc();render()}
+if(t.classList.contains("sh")){delete oc[t.dataset.id];hideNow.delete(t.dataset.id);persistOc();render()}});
+$("ocr").onclick=()=>{oc={};hideNow.clear();persistOc();render()};
 function kpi(v){$("k1").textContent=v.length;$("k2").textContent=v.reduce((a,r)=>a+(r.valor||0),0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",notation:"compact"});
 $("k3").textContent=v.filter(r=>r.prazo&&new Date(r.prazo)>Date.now()&&new Date(r.prazo)-Date.now()<3*864e5).length}
-function render(){const v=view();$("csv").disabled=!v.length;kpi(v);
+function render(){const v=view();$("csv").disabled=!v.length;kpi(v.filter(r=>!oc[r.id]));$("ocr").textContent=`Restaurar todas as ocultas (${Object.keys(oc).length})`;
 const ss=[...new Set(rows.map(r=>r.situacao))];if($("sit").options.length!=ss.length+1){const cur=$("sit").value;$("sit").innerHTML='<option value="">Todas</option>'+ss.map(x=>`<option>${x}</option>`).join("");$("sit").value=cur}
-if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr><th>Salvar</th>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input autocomplete="off" class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
+if(!$("t").tHead.rows.length){$("t").tHead.innerHTML="<tr><th>Salvar / Ocultar</th>"+COLS.map(([k,l])=>`<th><div class="sl" data-k="${k}">${l}<span class="ind" data-k="${k}"></span></div><input autocomplete="off" class="cf" data-k="${k}" placeholder="filtrar…"></th>`).join("")+"</tr>";
 document.querySelectorAll(".sl").forEach(h=>h.onclick=()=>{asc=sortK==h.dataset.k?!asc:true;sortK=h.dataset.k;render()});
 document.querySelectorAll(".cf").forEach(i=>i.oninput=()=>{colF[i.dataset.k]=i.value;render()})}
 document.querySelectorAll(".ind").forEach(i=>i.textContent=i.dataset.k==sortK?(asc?" ▲":" ▼"):" ⇅");
 const e=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-$("t").tBodies[0].innerHTML=v.map(r=>rowHtml(r,`<td><input autocomplete="off" type="checkbox" class="fv" data-id="${r.id}" ${saved[r.id]?"checked":""}></td>`)).join("");}
+$("t").tBodies[0].innerHTML=v.map(r=>oc[r.id]&&$("ocm").value=="min"?miniRow(r):rowHtml(r,`<td><input autocomplete="off" type="checkbox" class="fv" data-id="${r.id}" ${saved[r.id]?"checked":""}><div><button class="s hd" data-id="${esc(r.id)}" title="Ocultar esta licitação">Ocultar</button></div></td>`)).join("");}
 $("lf").onclick=()=>{colF={};document.querySelectorAll(".cf").forEach(i=>i.value="");render()};
-["q","sit","por","cid","org","vmin","vmax"].forEach(i=>$(i).oninput=render);
+["q","sit","por","ocm","cid","org","vmin","vmax"].forEach(i=>$(i).oninput=render);
 function dl(list,name){const q=s=>'"'+String(s??"").replace(/"/g,'""').replace(/\s+/g," ")+'"';
 const L=[COLS.map(c=>q(c[1])).join(";")].concat(list.map(r=>COLS.map(([k])=>q(k=="valor"?r[k]:k=="abertura"||k=="prazo"?dt(r[k]):r[k])).join(";")));
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download=name;a.click()}
-$("csv").onclick=()=>dl(view(),"licitacoes.csv");$("csvs").onclick=()=>dl(Object.values(saved),"licitacoes_salvas.csv");
+$("csv").onclick=()=>dl(view().filter(r=>!oc[r.id]),"licitacoes.csv");$("csvs").onclick=()=>dl(Object.values(saved),"licitacoes_salvas.csv");
 function sync(){$("topin").style.width=$("t").scrollWidth+"px"}
 let lock=false;$("top").onscroll=()=>{if(lock){lock=false;return}lock=true;$("w").scrollLeft=$("top").scrollLeft};
 $("w").onscroll=()=>{if(lock){lock=false;return}lock=true;$("top").scrollLeft=$("w").scrollLeft};
