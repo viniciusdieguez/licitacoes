@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";import fs from "fs";
 const TERMOS=["treinamento", "capacitação", "qualificação profissional", "aperfeiçoamento profissional", "desenvolvimento de pessoas", "educação corporativa", "curso de", "cursos de", "palestra", "workshop", "mentoria", "coaching", "instrutoria", "consultoria", "consultor", "assessoria", "assessoramento", "auditoria", "compliance", "certificação ISO", "perícia contábil", "terceirização", "dedicação exclusiva de mão de obra", "dedicação exclusiva", "cessão de mão de obra", "postos de trabalho", "apoio técnico-administrativo", "apoio administrativo", "disponibilização de profissionais", "serviços continuados com mão de obra", "alocação de profissionais", "mão de obra especializada", "mão de obra", "vigilância", "limpeza e conservação", "recepção", "copeiragem", "motorista"];
-const MODS=[6,4,5,7,8,12],ESF=["F","E"],VMIN=0,DIAS=60,MAXP=30;
+const MODS=[6,4,5,7,8,12],ESF=["F","E"],VMIN=0,DIAS=60,MAXP=150;
 const UFS="AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),T=[...new Set(TERMOS.map(norm))],has=(n,t)=>{let i=-1;while((i=n.indexOf(t,i+1))>=0){if(i==0||!/[a-z0-9]/.test(n[i-1]))return true}return false};
 const brl=v=>v==null?"—":v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
